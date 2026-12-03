@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="pos_orderline_receipt_product_first"
+              inherit_id="point_of_sale.pos_orderline_receipt">
+        <xpath expr="//tr[@name='standard-line']/td[span[hasclass('qty')]]" position="before">
+            <xpath expr="//tr[@name='standard-line']/td[t[@t-call='point_of_sale.pos_orderline_receipt_information']]"
+                   position="move"/>
+        </xpath>
+        <xpath expr="//tr[@name='standard-line']/td[span[hasclass('qty')]]" position="attributes">
+            <attribute name="class">bambus-receipt-qty text-end top</attribute>
+        </xpath>
+        <xpath expr="//tr[@name='standard-line']/td[span[hasclass('qty')]]/span" position="attributes">
+            <attribute name="class">qty</attribute>
+        </xpath>
+        <xpath expr="//tr[@name='standard-line']/td[t[@t-call='point_of_sale.pos_orderline_receipt_information']]" position="attributes">
+            <attribute name="class">bambus-receipt-product text-start top text-break</attribute>
+        </xpath>
+        <xpath expr="//tr[@name='standard-line']/td[hasclass('price-incl')]" position="before">
+            <td t-if="not conditions['basic_receipt']" class="bambus-receipt-rate text-end top">
+                <t t-if="not len(line['combo_line_ids']) and not line.get('is_service_fee_line')">
+                    <span t-out="line['unit_price']"/>
+                    <small t-if="line['product_uom_name']" class="bambus-receipt-unit">
+                        / <t t-out="line['product_uom_name']"/>
+                    </small>
+                </t>
+            </td>
+        </xpath>
+        <xpath expr="//tr[@name='standard-line']/td[hasclass('price-incl')]" position="attributes">
+            <attribute name="class" add="bambus-receipt-amount" remove="w-30 text-large text-normal" separator=" "/>
+        </xpath>
+        <xpath expr="//tr[@name='combo-child-line']/td[span/t[@t-out=&quot;line['qty']&quot;]]" position="before">
+            <xpath expr="//tr[@name='combo-child-line']/td[t[@t-call='point_of_sale.pos_orderline_receipt_information']]"
+                   position="move"/>
+        </xpath>
+        <xpath expr="//tr[@name='combo-child-line']/td[1]" position="replace"/>
+        <xpath expr="//tr[@name='combo-child-line']/td[t[@t-call='point_of_sale.pos_orderline_receipt_information']]" position="attributes">
+            <attribute name="class">bambus-receipt-product bambus-receipt-combo text-start top text-break</attribute>
+        </xpath>
+        <xpath expr="//tr[@name='combo-child-line']/td[span/t[@t-out=&quot;line['qty']&quot;]]" position="attributes">
+            <attribute name="class">bambus-receipt-qty text-end top</attribute>
+        </xpath>
+        <xpath expr="//tr[@name='combo-child-line']/td[span/t[@t-out=&quot;line['qty']&quot;]]/span" position="attributes">
+            <attribute name="class">combo-child-qty</attribute>
+        </xpath>
+        <xpath expr="//tr[@name='combo-child-line']/td[span/t[@t-out=&quot;line['qty']&quot;]]" position="after">
+            <td t-if="not conditions['basic_receipt']" class="bambus-receipt-rate"/>
+            <td t-if="not conditions['basic_receipt']" class="bambus-receipt-amount"/>
+        </xpath>
+    </template>
+
+    <template id="receipt_information" inherit_id="point_of_sale.pos_orderline_receipt_information">
+        <xpath expr="//div[@name='product-name']" position="attributes">
+            <attribute name="class">name</attribute>
+        </xpath>
+        <xpath expr="//span[@name='standard-unit-price']" position="attributes">
+            <attribute name="t-if">False</attribute>
+        </xpath>
+    </template>
+
+    <template id="receipt_layout" inherit_id="point_of_sale.pos_order_receipt">
+        <xpath expr="//head/t[@t-call='point_of_sale.pos_order_receipt_style']" position="after">
+            <style>
+                #pos-receipt .bambus-receipt-header { font-size: 88%; line-height: 1.35; }
+                #pos-receipt .bambus-receipt-shop-name { font-size: 1.24em; }
+                #pos-receipt .bambus-receipt-company { font-size: 90%; overflow-wrap: break-word; }
+                #pos-receipt .bambus-receipt-company table,
+                #pos-receipt .bambus-receipt-company tbody,
+                #pos-receipt .bambus-receipt-company tr,
+                #pos-receipt .bambus-receipt-company td {
+                    display: block;
+                    width: 100% !important;
+                    text-align: center !important;
+                }
+                #pos-receipt .bambus-receipt-company table {
+                    font-size: inherit !important;
+                    line-height: inherit !important;
+                }
+                #pos-receipt .bambus-receipt-company td { padding: 0; }
+                #pos-receipt .bambus-receipt-table {
+                    width: 100%;
+                    table-layout: fixed;
+                    border-collapse: collapse;
+                }
+
+                #pos-receipt .bambus-receipt-head {
+                    border-top: 1px dashed black;
+                    border-bottom: 1px dashed black;
+                }
+
+                #pos-receipt .bambus-receipt-table th,
+                    #pos-receipt .bambus-receipt-table td {
+                        padding: 3px 2px;
+                    }
+
+                /* Column header font size */
+#pos-receipt .bambus-receipt-head th {
+    font-size: 1.10em !important;
+    font-weight: 700;
+}
+
+/* Product line font size */
+#pos-receipt .bambus-receipt-table td {
+    font-size: 1.18em !important;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+/* Product name */
+#pos-receipt .bambus-receipt-product .name {
+    font-size: inherit !important;
+    font-weight: 600;
+}
+
+/* Product quantity */
+#pos-receipt .bambus-receipt-qty .qty {
+    font-size: inherit !important;
+}
+
+/* Unit of measure */
+#pos-receipt .bambus-receipt-unit {
+    font-size: 0.80em;
+}
+                #pos-receipt .bambus-receipt-product { width: 40%; }
+                #pos-receipt .bambus-receipt-qty { width: 14%; overflow-wrap: break-word; }
+                #pos-receipt .bambus-receipt-rate { width: 22%; overflow-wrap: break-word; }
+                #pos-receipt .bambus-receipt-amount { width: 24%; overflow-wrap: break-word; }
+                #pos-receipt .bambus-receipt-unit { display: block; }
+                #pos-receipt .bambus-receipt-table .bambus-receipt-combo { padding-left: 12px; }
+                #pos-receipt .bambus-receipt-basic .bambus-receipt-product { width: 80%; }
+                #pos-receipt .bambus-receipt-basic .bambus-receipt-qty { width: 20%; }
+            </style>
+            <style t-if="extra_data.get('bambus_quantities')">
+                #pos-receipt table[name="total_item_count"] { display: none; }
+            </style>
+        </xpath>
+        <xpath expr="//t[@t-call='point_of_sale.pos_order_receipt_header']" position="replace">
+            <div class="bambus-receipt-header">$0</div>
+        </xpath>
+        <xpath expr="//table[tbody/t[@t-call='point_of_sale.pos_orderline_receipt']]" position="before">
+            <table class="bambus-receipt-table bambus-receipt-head text-normal"
+                   t-att-class="{'bambus-receipt-basic': conditions['basic_receipt']}"
+                   t-if="lines">
+                <thead>
+                    <tr>
+                        <th class="bambus-receipt-product text-start" scope="col">Item Name</th>
+                        <th class="bambus-receipt-qty text-end" scope="col">Qty</th>
+                        <th t-if="not conditions['basic_receipt']" class="bambus-receipt-rate text-end" scope="col">Rate</th>
+                        <th t-if="not conditions['basic_receipt']" class="bambus-receipt-amount text-end" scope="col">Amount</th>
+                    </tr>
+                </thead>
+            </table>
+        </xpath>
+        <xpath expr="//table[tbody/t[@t-call='point_of_sale.pos_orderline_receipt']]" position="attributes">
+            <attribute name="class">bambus-receipt-table text-normal</attribute>
+            <attribute name="t-att-class">{'bambus-receipt-basic': conditions['basic_receipt']}</attribute>
+        </xpath>
+        <xpath expr="//tr[td[@name='total']]" position="before">
+            <xpath expr="//tr[td[@name='discount']]" position="move"/>
+            <t t-set="bambus_quantities" t-value="extra_data.get('bambus_quantities') or []"/>
+            <tr t-foreach="bambus_quantities" t-as="entry">
+                <td class="text-start w-70">Total Qty</td>
+                <td class="text-end w-30 font-monospace">
+                    <t t-out="entry['quantity']"/> <t t-out="entry['unit']"/>
+                </td>
+            </tr>
+        </xpath>
+        <xpath expr="//td[@name='total']" position="replace">
+            <td name="total" class="text-start w-70">Total Payable</td>
+        </xpath>
+        <xpath expr="//div[@name='prices']" position="after">
+            <table class="w-100 text-normal" t-if="conditions['basic_receipt'] and extra_data.get('bambus_quantities')" name="bambus_total_qty">
+                <tbody>
+                    <t t-set="bambus_quantities" t-value="extra_data['bambus_quantities']"/>
+                    <tr t-foreach="bambus_quantities" t-as="entry">
+                        <td class="text-start w-50">Total Qty</td>
+                        <td class="text-end w-50 font-monospace">
+                            <t t-out="entry['quantity']"/> <t t-out="entry['unit']"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </xpath>
+    </template>
+
+    <template id="receipt_header" inherit_id="point_of_sale.pos_order_receipt_header">
+        <xpath expr="//div[@name='logo']" position="after">
+            <div class="bambus-receipt-shop-name text-center text-bold" t-out="company['name']"/>
+            <div class="bambus-receipt-company">
+                <t t-call="point_of_sale.company_info_receipt"/>
+            </div>
+        </xpath>
+        <xpath expr="//div[@name='partner_info']" position="after">
+            <div t-if="not partner and not order.get('floating_order_name')" class="text-center">
+                Customer: Walk-in
+            </div>
+        </xpath>
+    </template>
+
+    <template id="receipt_footer" inherit_id="point_of_sale.pos_order_receipt_footer">
+        <xpath expr="//t[@t-call='point_of_sale.company_info_receipt']" position="replace">
+            <div t-if="not config['receipt_footer']" class="text-center text-bold mt-2">
+                Thank you for shopping with us!
+            </div>
+        </xpath>
+    </template>
+</odoo>
