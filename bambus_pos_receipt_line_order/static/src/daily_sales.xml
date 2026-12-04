@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bambus_pos_receipt_line_order.ClosePosPopup" t-inherit="point_of_sale.ClosePosPopup" t-inherit-mode="extension">
+        <xpath expr="//button[@t-on-click='this.downloadSalesReport']/.." position="attributes">
+            <attribute name="class" add="flex-wrap" separator=" "/>
+        </xpath>
+        <xpath expr="//button[SaleDetailsButton]" position="replace">
+            <button type="button" class="button btn btn-secondary"
+                    t-att-class="{'w-100': this.ui.isSmall}"
+                    t-on-click="() => this.pos.ticketPrinter.printBambusDailySales()"
+                    title="Print a thermal sales report for the current POS session">
+                <i class="fa fa-print" aria-hidden="true"/>
+                Print Daily Sale
+            </button>
+        </xpath>
+    </t>
+
+    <t t-name="bambus_pos_receipt_line_order.DailySalesReceipt">
+        <html id="pos-receipt">
+            <head>
+                <meta charset="UTF-8"/>
+                <t t-call="point_of_sale.pos_order_receipt_style"/>
+                <style>
+                    @page { margin-top: 0; }
+                    #pos-receipt body { margin: 0; padding: 0 4px; }
+                    #pos-receipt .bambus-sales-table { width: 100%; border-collapse: collapse; }
+                    #pos-receipt .bambus-sales-table th,
+                    #pos-receipt .bambus-sales-table td { padding: 3px 2px; vertical-align: top; }
+                    #pos-receipt .bambus-sales-table thead,
+                    #pos-receipt .bambus-sales-totals { border-top: 1px dashed black; }
+                    #pos-receipt .bambus-sales-table thead { border-bottom: 1px dashed black; }
+                    #pos-receipt .bambus-sales-table .text-end { white-space: nowrap; }
+                </style>
+            </head>
+            <body>
+                <div class="text-center mb-2">
+                    <div class="text-bold" t-out="company"/>
+                    <div class="text-large text-bold">Daily Sales Report</div>
+                    <div>Session: <t t-out="session"/></div>
+                    <div t-if="opened">Opened: <t t-out="opened"/></div>
+                    <div>As of: <t t-out="asOf"/></div>
+                    <div>Orders: <t t-out="orderCount"/></div>
+                </div>
+                <table class="bambus-sales-table text-normal">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="text-start">Item</th>
+                            <th scope="col" class="text-end">Qty</th>
+                            <th scope="col" class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="sales" t-as="line" t-key="line.id">
+                            <td class="text-start text-break" t-out="line.name"/>
+                            <td class="text-end" t-out="line.quantity"/>
+                            <td class="text-end" t-out="line.amount"/>
+                        </tr>
+                        <tr t-if="!sales.length and !refunds.length">
+                            <td colspan="3">No sales in this session.</td>
+                        </tr>
+                        <tr t-if="refunds.length">
+                            <th colspan="3" class="text-start">Refunds</th>
+                        </tr>
+                        <tr t-foreach="refunds" t-as="line" t-key="line.id">
+                            <td class="text-start text-break" t-out="line.name"/>
+                            <td class="text-end" t-out="line.quantity"/>
+                            <td class="text-end" t-out="line.amount"/>
+                        </tr>
+                    </tbody>
+                    <tfoot class="bambus-sales-totals">
+                        <tr>
+                            <th colspan="2" scope="row" class="text-start">Subtotal before tax</th>
+                            <td class="text-end" t-out="subtotal"/>
+                        </tr>
+                        <tr class="text-bold">
+                            <th colspan="2" scope="row" class="text-start">Grand Total</th>
+                            <td class="text-end" t-out="grandTotal"/>
+                        </tr>
+                    </tfoot>
+                </table>
+            </body>
+        </html>
+    </t>
+</templates>

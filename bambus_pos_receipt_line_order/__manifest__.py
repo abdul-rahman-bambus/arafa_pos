@@ -1,6 +1,6 @@
 {
     "name": "Bambus POS Receipt Line Order",
-    "version": "20.0.4.1.2",
+    "version": "20.0.4.2.0",
     "summary": "POS receipt",
     "category": "Sales/Point of Sale",
     "depends": ["point_of_sale"],
@@ -8,6 +8,8 @@
     "assets": {
         "point_of_sale._assets_pos": [
             "bambus_pos_receipt_line_order/static/src/receipt_quantities.js",
+            "bambus_pos_receipt_line_order/static/src/daily_sales.js",
+            "bambus_pos_receipt_line_order/static/src/daily_sales.xml",
         ],
     },
     "license": "LGPL-3",
