@@ -231,6 +231,12 @@
         </xpath>
     </template>
 
+    <template id="sale_details_bold_product_lines" inherit_id="point_of_sale.pos_sale_details_receipt_product_line">
+        <xpath expr="//tr[@t-foreach=&quot;category['products']&quot;]" position="attributes">
+            <attribute name="class" add="text-bold" separator=" "/>
+        </xpath>
+    </template>
+
     <template id="receipt_footer" inherit_id="point_of_sale.pos_order_receipt_footer">
         <xpath expr="//t[@t-call='point_of_sale.company_info_receipt']" position="replace">
             <div t-if="not config['receipt_footer']" class="text-center text-bold mt-2">
