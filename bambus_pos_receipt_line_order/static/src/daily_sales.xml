@@ -34,6 +34,9 @@
             </head>
             <body>
                 <div class="text-center mb-2">
+                    <div t-if="logo" name="logo" class="mb-1">
+                        <img t-att-src="logo" style="max-height: 75px" alt="Company logo"/>
+                    </div>
                     <div class="text-bold" t-out="company"/>
                     <div class="text-large text-bold">Daily Sales Report</div>
                     <div>Session: <t t-out="session"/></div>

@@ -134,7 +134,8 @@
         <xpath expr="//t[@t-call='point_of_sale.pos_order_receipt_header']" position="replace">
             <div class="bambus-receipt-header">
                 <div class="bambus-receipt-company">
-                    <div t-if="image['logo']" name="logo" class="bambus-receipt-logo">
+                    <div t-if="config.get('bambus_print_thermal_logo') and image['logo']"
+                         name="logo" class="bambus-receipt-logo">
                         <img t-att-src="image['logo']" class="w-50" alt="Company logo"/>
                     </div>
                     <div class="bambus-receipt-shop-name text-bold" t-out="company['name']"/>
@@ -208,6 +209,15 @@
                     </tr>
                 </tbody>
             </table>
+        </xpath>
+    </template>
+
+    <template id="sale_details_logo" inherit_id="point_of_sale.pos_sale_details_receipt">
+        <xpath expr="//div[@name='logo']" position="attributes">
+            <attribute name="t-if">config.get('bambus_print_thermal_logo') and image.get('logo')</attribute>
+        </xpath>
+        <xpath expr="//div[@name='logo']" position="after">
+            <div class="text-center text-bold" t-out="company['name']"/>
         </xpath>
     </template>
 

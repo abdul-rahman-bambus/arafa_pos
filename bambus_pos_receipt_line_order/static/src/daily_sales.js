@@ -59,6 +59,7 @@ patch(PosTicketPrinterPlugin.prototype, {
             });
         const iframe = await this.generateIframe("bambus_pos_receipt_line_order.DailySalesReceipt", {
             company: generator.company.name,
+            logo: this.config.bambus_print_thermal_logo && this.config.receiptLogoUrl,
             session: session.name && session.name !== "/" ? session.name : `#${session.id}`,
             opened: session.start_at && formatDateTime(session.start_at),
             asOf: formatDateTime(session.stop_at || DateTime.now()),
