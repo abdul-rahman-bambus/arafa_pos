@@ -60,20 +60,14 @@
             <style>
                 #pos-receipt .bambus-receipt-header { font-size: 88%; line-height: 1.35; }
                 #pos-receipt .bambus-receipt-shop-name { font-size: 1.24em; }
-                #pos-receipt .bambus-receipt-company { font-size: 90%; overflow-wrap: break-word; }
-                #pos-receipt .bambus-receipt-company table,
-                #pos-receipt .bambus-receipt-company tbody,
-                #pos-receipt .bambus-receipt-company tr,
-                #pos-receipt .bambus-receipt-company td {
-                    display: block;
-                    width: 100% !important;
-                    text-align: center !important;
+                #pos-receipt .bambus-receipt-company {
+                    text-align: center;
+                    overflow-wrap: break-word;
                 }
-                #pos-receipt .bambus-receipt-company table {
-                    font-size: inherit !important;
-                    line-height: inherit !important;
+                #pos-receipt .bambus-receipt-details {
+                    margin-top: 0.5em;
+                    text-align: left;
                 }
-                #pos-receipt .bambus-receipt-company td { padding: 0; }
                 #pos-receipt .bambus-receipt-table {
                     width: 100%;
                     table-layout: fixed;
@@ -133,7 +127,36 @@
             </style>
         </xpath>
         <xpath expr="//t[@t-call='point_of_sale.pos_order_receipt_header']" position="replace">
-            <div class="bambus-receipt-header">$0</div>
+            <div class="bambus-receipt-header">
+                <div class="bambus-receipt-company">
+                    <div t-if="image['logo']" name="logo" class="mb-3">
+                        <img t-att-src="image['logo']" class="w-50" alt="Company logo"/>
+                    </div>
+                    <div class="bambus-receipt-shop-name text-bold" t-out="company['name']"/>
+                    <div name="company_address">
+                        <div t-if="company.get('street')" t-out="company['street']"/>
+                        <div t-if="company.get('street2')" t-out="company['street2']"/>
+                        <div t-if="company.get('zip') or company.get('city')">
+                            <t t-if="company.get('zip')" t-out="company['zip']"/>
+                            <t t-if="company.get('city')" t-out="company['city']"/>
+                        </div>
+                    </div>
+                    <div t-if="company.get('phone')" name="company_phone">
+                        Phone no: <t t-out="company['phone']"/>
+                    </div>
+                </div>
+                <div class="bambus-receipt-details">
+                    <div name="ticket_reference">Invoice: <t t-out="order['pos_reference']"/></div>
+                    <div name="receipt_date">Date: <t t-out="extra_data['formated_date_order']"/></div>
+                    <div name="receipt_customer">
+                        Customer: <t t-if="partner and partner.get('name')" t-out="partner['name']"/>
+                        <t t-else="">Walk-in</t>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//div[@name='before-footer']" position="before">
+            <div name="pro_forma_receipt" t-if="order['state'] == 'draft'" class="text-center fs-2 mb-1">Pro forma receipt</div>
         </xpath>
         <xpath expr="//table[tbody/t[@t-call='point_of_sale.pos_orderline_receipt']]" position="before">
             <t t-set="bambus_basic_class" t-value="conditions['basic_receipt'] and 'bambus-receipt-basic' or ''"/>
@@ -180,20 +203,6 @@
                     </tr>
                 </tbody>
             </table>
-        </xpath>
-    </template>
-
-    <template id="receipt_header" inherit_id="point_of_sale.pos_order_receipt_header">
-        <xpath expr="//div[@name='logo']" position="after">
-            <div class="bambus-receipt-shop-name text-center text-bold" t-out="company['name']"/>
-            <div class="bambus-receipt-company">
-                <t t-call="point_of_sale.company_info_receipt"/>
-            </div>
-        </xpath>
-        <xpath expr="//div[@name='partner_info']" position="after">
-            <div t-if="not partner and not order.get('floating_order_name')" class="text-center">
-                Customer: Walk-in
-            </div>
         </xpath>
     </template>
 
