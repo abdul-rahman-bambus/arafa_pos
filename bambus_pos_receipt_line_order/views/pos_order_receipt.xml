@@ -15,16 +15,6 @@
         <xpath expr="//tr[@name='standard-line']/td[t[@t-call='point_of_sale.pos_orderline_receipt_information']]" position="attributes">
             <attribute name="class">bambus-receipt-product text-start top text-break</attribute>
         </xpath>
-        <xpath expr="//tr[@name='standard-line']/td[hasclass('price-incl')]" position="before">
-            <td t-if="not conditions['basic_receipt']" class="bambus-receipt-rate text-end top">
-                <t t-if="not len(line['combo_line_ids']) and not line.get('is_service_fee_line')">
-                    <span t-out="line['unit_price']"/>
-                    <small t-if="line['product_uom_name']" class="bambus-receipt-unit">
-                        / <t t-out="line['product_uom_name']"/>
-                    </small>
-                </t>
-            </td>
-        </xpath>
         <xpath expr="//tr[@name='standard-line']/td[hasclass('price-incl')]" position="attributes">
             <attribute name="class" add="bambus-receipt-amount" remove="w-30 text-large text-normal" separator=" "/>
         </xpath>
@@ -43,8 +33,13 @@
             <attribute name="class">combo-child-qty</attribute>
         </xpath>
         <xpath expr="//tr[@name='combo-child-line']/td[span/t[@t-out=&quot;line['qty']&quot;]]" position="after">
-            <td t-if="not conditions['basic_receipt']" class="bambus-receipt-rate"/>
             <td t-if="not conditions['basic_receipt']" class="bambus-receipt-amount"/>
+        </xpath>
+        <xpath expr="//tr[@name='standard-line']//span[hasclass('qty')]/t" position="attributes">
+            <attribute name="t-out">line.get('bambus_qty') or line['qty']</attribute>
+        </xpath>
+        <xpath expr="//tr[@name='combo-child-line']//span[hasclass('combo-child-qty')]/t" position="attributes">
+            <attribute name="t-out">line.get('bambus_qty') or line['qty']</attribute>
         </xpath>
     </template>
 
@@ -52,8 +47,11 @@
         <xpath expr="//div[@name='product-name']" position="attributes">
             <attribute name="class">name</attribute>
         </xpath>
-        <xpath expr="//span[@name='standard-unit-price']" position="attributes">
-            <attribute name="t-if">False</attribute>
+        <xpath expr="//span[@name='standard-unit-price']" position="replace">
+            <span name="standard-unit-price" class="bambus-receipt-rate"
+                  t-if="not conditions['basic_receipt'] and not line['combo_parent_id'] and not len(line['combo_line_ids']) and not line.get('is_service_fee_line')">
+                <t t-out="line['unit_price']"/><t t-if="line['product_uom_name']">/<t t-out="line['product_uom_name']"/></t>
+            </span>
         </xpath>
     </template>
 
@@ -107,6 +105,7 @@
 
 /* Product name */
 #pos-receipt .bambus-receipt-product .name {
+    display: inline;
     font-size: inherit !important;
     font-weight: 600;
 }
@@ -116,15 +115,15 @@
     font-size: inherit !important;
 }
 
-/* Unit of measure */
-#pos-receipt .bambus-receipt-unit {
+/* Unit price beside the product name */
+#pos-receipt .bambus-receipt-rate {
     font-size: 0.80em;
+    margin-left: 0.25em;
+    white-space: nowrap;
 }
-                #pos-receipt .bambus-receipt-product { width: 40%; }
-                #pos-receipt .bambus-receipt-qty { width: 14%; overflow-wrap: break-word; }
-                #pos-receipt .bambus-receipt-rate { width: 22%; overflow-wrap: break-word; }
-                #pos-receipt .bambus-receipt-amount { width: 24%; overflow-wrap: break-word; }
-                #pos-receipt .bambus-receipt-unit { display: block; }
+                #pos-receipt .bambus-receipt-product { width: 55%; }
+                #pos-receipt .bambus-receipt-qty { width: 18%; overflow-wrap: break-word; }
+                #pos-receipt .bambus-receipt-amount { width: 27%; overflow-wrap: break-word; }
                 #pos-receipt .bambus-receipt-table .bambus-receipt-combo { padding-left: 12px; }
                 #pos-receipt .bambus-receipt-basic .bambus-receipt-product { width: 80%; }
                 #pos-receipt .bambus-receipt-basic .bambus-receipt-qty { width: 20%; }
@@ -137,22 +136,24 @@
             <div class="bambus-receipt-header">$0</div>
         </xpath>
         <xpath expr="//table[tbody/t[@t-call='point_of_sale.pos_orderline_receipt']]" position="before">
-            <table class="bambus-receipt-table bambus-receipt-head text-normal"
-                   t-att-class="{'bambus-receipt-basic': conditions['basic_receipt']}"
+            <t t-set="bambus_basic_class" t-value="conditions['basic_receipt'] and 'bambus-receipt-basic' or ''"/>
+            <table t-attf-class="bambus-receipt-table bambus-receipt-head text-normal {{bambus_basic_class}}"
                    t-if="lines">
                 <thead>
                     <tr>
-                        <th class="bambus-receipt-product text-start" scope="col">Item Name</th>
+                        <th class="bambus-receipt-product text-start" scope="col">
+                            <t t-if="conditions['basic_receipt']">Item Name</t>
+                            <t t-else="">Item / Price</t>
+                        </th>
                         <th class="bambus-receipt-qty text-end" scope="col">Qty</th>
-                        <th t-if="not conditions['basic_receipt']" class="bambus-receipt-rate text-end" scope="col">Rate</th>
                         <th t-if="not conditions['basic_receipt']" class="bambus-receipt-amount text-end" scope="col">Amount</th>
                     </tr>
                 </thead>
             </table>
         </xpath>
         <xpath expr="//table[tbody/t[@t-call='point_of_sale.pos_orderline_receipt']]" position="attributes">
-            <attribute name="class">bambus-receipt-table text-normal</attribute>
-            <attribute name="t-att-class">{'bambus-receipt-basic': conditions['basic_receipt']}</attribute>
+            <attribute name="t-att-class"/>
+            <attribute name="t-attf-class">bambus-receipt-table text-normal {{bambus_basic_class}}</attribute>
         </xpath>
         <xpath expr="//tr[td[@name='total']]" position="before">
             <xpath expr="//tr[td[@name='discount']]" position="move"/>
