@@ -58,8 +58,13 @@
     <template id="receipt_layout" inherit_id="point_of_sale.pos_order_receipt">
         <xpath expr="//head/t[@t-call='point_of_sale.pos_order_receipt_style']" position="after">
             <style>
+                @page { margin-top: 0; }
+                #pos-receipt body { margin-top: 0; }
                 #pos-receipt .bambus-receipt-header { font-size: 88%; line-height: 1.35; }
                 #pos-receipt .bambus-receipt-shop-name { font-size: 1.24em; }
+                #pos-receipt .bambus-receipt-logo { margin-bottom: 4px; }
+                #pos-receipt .bambus-receipt-logo img { display: block; margin: 0 auto; }
+                #pos-receipt .bambus-receipt-phone { font-size: 1.15em; }
                 #pos-receipt .bambus-receipt-company {
                     text-align: center;
                     overflow-wrap: break-word;
@@ -129,7 +134,7 @@
         <xpath expr="//t[@t-call='point_of_sale.pos_order_receipt_header']" position="replace">
             <div class="bambus-receipt-header">
                 <div class="bambus-receipt-company">
-                    <div t-if="image['logo']" name="logo" class="mb-3">
+                    <div t-if="image['logo']" name="logo" class="bambus-receipt-logo">
                         <img t-att-src="image['logo']" class="w-50" alt="Company logo"/>
                     </div>
                     <div class="bambus-receipt-shop-name text-bold" t-out="company['name']"/>
@@ -142,11 +147,11 @@
                         </div>
                     </div>
                     <div t-if="company.get('phone')" name="company_phone">
-                        Phone no: <t t-out="company['phone']"/>
+                        Phone no: <strong class="bambus-receipt-phone" t-out="company['phone']"/>
                     </div>
                 </div>
                 <div class="bambus-receipt-details">
-                    <div name="ticket_reference">Invoice: <t t-out="order['pos_reference']"/></div>
+                    <div name="ticket_reference">Invoice: <strong t-out="order['pos_reference']"/></div>
                     <div name="receipt_date">Date: <t t-out="extra_data['formated_date_order']"/></div>
                     <div name="receipt_customer">
                         Customer: <t t-if="partner and partner.get('name')" t-out="partner['name']"/>
@@ -212,5 +217,6 @@
                 Thank you for shopping with us!
             </div>
         </xpath>
+        <xpath expr="//div[@name='footer_powered_by']" position="replace"/>
     </template>
 </odoo>

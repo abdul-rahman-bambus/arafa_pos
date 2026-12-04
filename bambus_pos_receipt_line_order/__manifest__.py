@@ -1,6 +1,6 @@
 {
     "name": "Bambus POS Receipt Line Order",
-    "version": "20.0.4.1.1",
+    "version": "20.0.4.1.2",
     "summary": "POS receipt",
     "category": "Sales/Point of Sale",
     "depends": ["point_of_sale"],
