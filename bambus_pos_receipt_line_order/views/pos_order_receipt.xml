@@ -106,7 +106,13 @@
 #pos-receipt .bambus-receipt-product .name {
     display: inline;
     font-size: inherit !important;
-    font-weight: 600;
+}
+
+#pos-receipt .bambus-receipt-product .name,
+#pos-receipt .bambus-receipt-rate,
+#pos-receipt .bambus-receipt-table td.bambus-receipt-qty,
+#pos-receipt .bambus-receipt-table td.bambus-receipt-amount {
+    font-weight: 700;
 }
 
 /* Product quantity */
@@ -215,6 +221,10 @@
     <template id="sale_details_logo" inherit_id="point_of_sale.pos_sale_details_receipt">
         <xpath expr="//div[@name='logo']" position="attributes">
             <attribute name="t-if">config.get('bambus_print_thermal_logo') and image.get('logo')</attribute>
+        </xpath>
+        <xpath expr="//div[@name='logo']/img" position="attributes">
+            <attribute name="style"/>
+            <attribute name="class" add="w-50" separator=" "/>
         </xpath>
         <xpath expr="//div[@name='logo']" position="after">
             <div class="text-center text-bold" t-out="company['name']"/>
